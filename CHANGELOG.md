@@ -1,4 +1,4 @@
-## Unreleased
+## 14.0.3
 
 ### Fixed
 - JPEGs decode faster: the JPEG decoder (zune-jpeg) now includes our upstream speedups, uses
