@@ -1,3 +1,9 @@
+## Unreleased
+
+### Fixed
+- JPEGs decode faster: the JPEG decoder (zune-jpeg) now includes our upstream speedups, uses
+  several cores for baseline and progressive JPEGs, and has faster paths on ARM (Apple Silicon)
+
 ## 14.0.2
 
 ### Fixed

@@ -4646,9 +4646,8 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
 name = "zune-core"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d56377fd46368984a170bc5aac5567e52ca5da874caa60bea39fcbca78fb658b"
+version = "0.5.4"
+source = "git+https://github.com/stmr/zune-image?rev=f670afa0c9d8ad93ba6de9203a654a12a327ff79#f670afa0c9d8ad93ba6de9203a654a12a327ff79"
 
 [[package]]
 name = "zune-inflate"
@@ -4661,9 +4660,8 @@ dependencies = [
 
 [[package]]
 name = "zune-jpeg"
-version = "0.5.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27bc9d5b815bc103f142aa054f561d9187d191692ec7c2d1e2b4737f8dbd7296"
+version = "0.5.16"
+source = "git+https://github.com/stmr/zune-image?rev=f670afa0c9d8ad93ba6de9203a654a12a327ff79#f670afa0c9d8ad93ba6de9203a654a12a327ff79"
 dependencies = [
  "zune-core",
 ]

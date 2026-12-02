@@ -102,3 +102,9 @@ moxcms = "0.8"
 log = "0.4"
 env_logger = "0.11"
 thiserror = "2.0"
+
+# ponytail: our zune-jpeg speedups (merged #543 + open #554 threads + pipeline) ahead of a
+# crates.io release; drop this section once zune-jpeg >= 0.5.16 ships them.
+[patch.crates-io]
+zune-jpeg = { git = "https://github.com/stmr/zune-image", rev = "f670afa0c9d8ad93ba6de9203a654a12a327ff79" }
+zune-core = { git = "https://github.com/stmr/zune-image", rev = "f670afa0c9d8ad93ba6de9203a654a12a327ff79" }
