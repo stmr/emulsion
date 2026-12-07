@@ -32,7 +32,16 @@ Unicode True
 
     ;Name and file
     Name "Emulsion"
+!ifdef INNER
+    ; Pass 1 (`makensis /DINNER`): an installer that only writes program\Uninstall.exe,
+    ; so the uninstaller can be signed before pass 2 packages it with the program.
+    OutFile "uninstaller-writer.exe"
+    SetCompress off
+!else
     OutFile "Emulsion-Installer.exe"
+    ; MultiUser.nsh still defines uninstaller functions; Uninstall.exe comes from the INNER pass
+    !pragma warning disable 6020
+!endif
 
     ;Default installation folder
     ;InstallDir "$LOCALAPPDATA\Emulsion"
@@ -66,9 +75,11 @@ Unicode True
     !insertmacro MUI_PAGE_INSTFILES
     !insertmacro MUI_PAGE_FINISH
 
+!ifdef INNER
     !insertmacro MUI_UNPAGE_CONFIRM
     !insertmacro MUI_UNPAGE_INSTFILES
     !insertmacro MUI_UNPAGE_FINISH
+!endif
     
 
 ;--------------------------------
@@ -78,12 +89,18 @@ Unicode True
 
 
 Function .onInit
+!ifdef INNER
+    WriteUninstaller "$EXEDIR\program\Uninstall.exe"
+    Quit
+!endif
     !insertmacro MULTIUSER_INIT
 FunctionEnd
 
+!ifdef INNER
 Function un.onInit
     !insertmacro MULTIUSER_UNINIT
 FunctionEnd
+!endif
 
 
 !macro EmulsionRegisterExtension ExtensionName Description
@@ -112,7 +129,7 @@ Section "Emulsion" SecEmulsion
     SetOutPath "$INSTDIR"
     SetOverwrite on
 
-    ;ADD YOUR OWN FILES HERE...
+    ; emulsion.exe and Uninstall.exe (written by the INNER pass)
     File /r "program\*"
 
     ; Start Menu
@@ -126,9 +143,6 @@ Section "Emulsion" SecEmulsion
     WriteRegStr SHCTX "${REG_UNINST_PATH}" "DisplayIcon" "$\"$INSTDIR\emulsion.exe$\""
     WriteRegStr SHCTX "${REG_UNINST_PATH}" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\" /$MultiUser.InstallMode"
     WriteRegStr SHCTX "${REG_UNINST_PATH}" "QuietUninstallString" "$\"$INSTDIR\Uninstall.exe$\" /$MultiUser.InstallMode /S"
-
-    ;Create uninstaller
-    WriteUninstaller "$INSTDIR\Uninstall.exe"
 
     ; Program description and list of supported extensions
     ; (This in itself does not associate the extensions to Emulsion)
@@ -197,6 +211,7 @@ SectionEnd
 ;--------------------------------
 ; Uninstaller
 ;--------------------------------
+!ifdef INNER
 Section Uninstall
     
     ; Remove Start Menu launcher
@@ -219,3 +234,4 @@ Section Uninstall
     ; with a program other than Emulsion and removing those would be wrong.
     
 SectionEnd
+!endif

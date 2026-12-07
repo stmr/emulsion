@@ -114,6 +114,19 @@ To enable such features when installing with cargo, run
 cargo install emulsion --features=networking
 ```
 
+## Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+The Windows installer, `emulsion.exe` and the uninstaller are built by the [release workflow](.github/workflows/release-packages.yml) on GitHub-hosted runners from this repository and signed only after a manual approval.
+
+- Committers and reviewers: [Stanislav Marek (@stmr)](https://github.com/stmr)
+- Approvers: [Stanislav Marek (@stmr)](https://github.com/stmr)
+
+## Privacy
+
+The Windows installer's build checks for updates at most once a day: it asks `api.github.com` for the tag of the latest Emulsion release, and sends nothing else (see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). To turn it off, set `check_updates = false` under `[updates]` in `%APPDATA%\Emulsion\config\cfg.toml`. Emulsion does not transfer any other information to other networked systems unless specifically requested by the user.
+
 ## Reporting Bugs
 
 If Emulsion closed unexpectedly please locate the `"panic.txt"` file. This file has a different location depending on the target platform.
