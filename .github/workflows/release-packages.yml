@@ -32,9 +32,13 @@ jobs:
   windows:
     runs-on: windows-latest
     needs: test
+    # The SignPath token is a secret of the `signpath` environment, which only `v*` tags may use,
+    # so a manual run or a branch (even with an edited workflow) can't reach it and builds unsigned.
+    environment: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && 'signpath' || '' }}
     env:
       EMULSION_VERSION: ${{ github.ref_name }}
       INSTALLER_NAME: ${{ format('Emulsion-Windows-{0}.exe', github.ref_name) }}
+      SIGN: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -143,10 +147,8 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit 1 }
         Start-Process -Wait .\uninstaller-writer.exe
         if (-not (Test-Path program\Uninstall.exe)) { throw "uninstaller-writer.exe did not write program\Uninstall.exe" }
-    # Signing runs only once the SignPath organization id is set as a repository variable
-    # (and the SIGNPATH_API_TOKEN secret); without it the packages stay unsigned.
     - name: Upload binaries for signing
-      if: vars.SIGNPATH_ORGANIZATION_ID != ''
+      if: env.SIGN == 'true'
       id: upload-binaries
       uses: actions/upload-artifact@v4
       with:
@@ -154,7 +156,7 @@ jobs:
         path: distribution/windows/program/
         if-no-files-found: error
     - name: Sign binaries
-      if: vars.SIGNPATH_ORGANIZATION_ID != ''
+      if: env.SIGN == 'true'
       uses: signpath/github-action-submit-signing-request@v3
       with:
         api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -167,7 +169,7 @@ jobs:
         wait-for-completion-timeout-in-seconds: 14400
         output-artifact-directory: distribution/windows/signed-program
     - name: Use signed binaries
-      if: vars.SIGNPATH_ORGANIZATION_ID != ''
+      if: env.SIGN == 'true'
       working-directory: ./distribution/windows/
       shell: pwsh
       run: Copy-Item -Force signed-program\* program\
@@ -179,7 +181,7 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit 1 }
         Move-Item -Force Emulsion-Installer.exe $Env:INSTALLER_NAME
     - name: Upload installer for signing
-      if: vars.SIGNPATH_ORGANIZATION_ID != ''
+      if: env.SIGN == 'true'
       id: upload-installer
       uses: actions/upload-artifact@v4
       with:
@@ -187,7 +189,7 @@ jobs:
         path: distribution/windows/${{ env.INSTALLER_NAME }}
         if-no-files-found: error
     - name: Sign installer
-      if: vars.SIGNPATH_ORGANIZATION_ID != ''
+      if: env.SIGN == 'true'
       uses: signpath/github-action-submit-signing-request@v3
       with:
         api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -199,7 +201,7 @@ jobs:
         wait-for-completion-timeout-in-seconds: 14400
         output-artifact-directory: distribution/windows/signed-installer
     - name: Use signed installer
-      if: vars.SIGNPATH_ORGANIZATION_ID != ''
+      if: env.SIGN == 'true'
       working-directory: ./distribution/windows/
       shell: pwsh
       run: Copy-Item -Force "signed-installer\$Env:INSTALLER_NAME" .
